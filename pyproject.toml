@@ -1,0 +1,16 @@
+[project]
+name = "comfyui-bf-nodes"
+description = "BF Custom Node Pack: dependency-free workflow utility nodes for ComfyUI. BF Multi SetGet sets and gets many values from a single node; BF Resolution Picker lists the sizes that fit an aspect ratio, megapixels and multiple; BF Seed gives one seed as SEED and NOISE with a queued-seed history; BF Preview Save previews and saves only approved images."
+version = "0.1.0"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/jykim-bf/BF-Custom_NodePack"
+"Bug Tracker" = "https://github.com/jykim-bf/BF-Custom_NodePack/issues"
+
+[tool.comfy]
+PublisherId = ""
+DisplayName = "BF Custom Node Pack"
+Icon = ""
