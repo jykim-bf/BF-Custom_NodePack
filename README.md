@@ -41,6 +41,17 @@ One seed as both a `SEED` (INT) and a `NOISE` output, so KSampler and SamplerCus
 - The last 5 queued seeds are shown as **♻️** buttons, newest first; click one to fix the seed to it. The list is saved with the workflow.
 - When queueing through the API, pass a real seed: `-1` is replaced only by the ComfyUI frontend.
 
+## BF Load Image
+
+![BF Load Image](docs/images/load_image.png)
+
+Loads an image from wherever it is: any folder, another drive or a network share. Unlike Load Image, nothing is copied to the input folder.
+
+- **📂 Choose Image** opens a file dialog and puts the file's full path in `image`. You can also paste a path; quotes from Windows "Copy as path" are fine.
+- The image is previewed on the node and output as `IMAGE` and `MASK`, like Load Image.
+- The workflow stores only the path. Changing the file is picked up on the next queue.
+- The file dialog opens on the computer running ComfyUI and needs tkinter and a desktop there. On a remote or headless server (Docker, cloud GPUs), type the path as the server sees it.
+
 ## BF Preview Save
 
 ![BF Preview Save](docs/images/preview_save.png)
