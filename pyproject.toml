@@ -1,6 +1,6 @@
 [project]
 name = "comfyui-bf-nodes"
-description = "BF Custom Node Pack: dependency-free workflow utility nodes for ComfyUI. BF Multi SetGet sets and gets many values from a single node; BF Resolution Picker lists the sizes that fit an aspect ratio, megapixels and multiple; BF Seed gives one seed as SEED and NOISE with a queued-seed history; BF Load Image loads an image from any path without copying it to the input folder; BF Preview Save previews and saves only approved images."
+description = "BF Custom Node Pack: dependency-free workflow utility nodes for ComfyUI. BF Multi SetGet sets and gets many values from a single node; BF Resolution Picker lists the sizes that fit an aspect ratio, megapixels and multiple; BF Seed gives one seed as SEED and NOISE and a button for the last queued seed; BF Load Image loads an image from any path without copying it to the input folder; BF Preview Save previews and saves only approved images."
 version = "0.1.0"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }

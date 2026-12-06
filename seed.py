@@ -11,7 +11,7 @@ class Seed(io.ComfyNode):
             node_id="BF_Seed",
             display_name="BF Seed",
             category="BF/utils",
-            description="One seed as both a SEED (INT) and a NOISE output. -1 picks a new random seed on every queue; the last 5 queued seeds stay as buttons.",
+            description="One seed as both a SEED (INT) and a NOISE output. -1 picks a new random seed on every queue; the last queued seed stays as a button.",
             inputs=[
                 # the frontend adds a randomize-after-queue control to inputs named "seed" unless told not to
                 io.Int.Input("seed", default=-1, min=-1, max=0xffffffffffffffff, control_after_generate=False),

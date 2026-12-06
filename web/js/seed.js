@@ -2,11 +2,10 @@ const { app } = window.comfyAPI.app;
 const { api } = window.comfyAPI.api;
 
 // BF_Seed buttons: -1 means a new random seed on every queue. The seed actually queued replaces -1 in
-// both the prompt and the saved workflow, and the last few queued seeds are kept as buttons.
+// both the prompt and the saved workflow, and the last queued seed is kept as a button.
 
 const NODE_TYPE = "BF_Seed";
 const RANDOM = -1;
-const HISTORY_SIZE = 5;
 const RANDOM_MAX = 2 ** 50;
 
 const randomSeed = () => Math.floor(Math.random() * RANDOM_MAX);
@@ -32,7 +31,6 @@ function savedNode(workflow, id) {
 }
 
 function addButtons(node) {
-	node.properties.history ??= [];
 	const seed = node.widgets.find((w) => w.name === "seed");
 	const setSeed = (value) => {
 		seed.value = value;
@@ -46,22 +44,20 @@ function addButtons(node) {
 	};
 	button("randomize", "🎲 Randomize Each Time", () => setSeed(RANDOM));
 	button("new_fixed", "🎲 New Fixed Random", () => setSeed(randomSeed()));
-	const historyButtons = Array.from({ length: HISTORY_SIZE }, (_, i) => button(`history_${i + 1}`, "", () => setSeed(node.properties.history[i])));
+	const lastButton = button("last_seed", "", () => setSeed(node.properties.last_seed));
 
-	node.showHistory = () => {
-		for (const [i, w] of historyButtons.entries()) {
-			const value = node.properties.history[i];
-			w.hidden = value == null;
-			w.label = `♻️ ${value}`;
-		}
+	node.showLastSeed = () => {
+		const value = node.properties.last_seed;
+		lastButton.hidden = value == null;
+		lastButton.label = `♻️ ${value}`;
 		node.setSize([node.size[0], node.computeSize()[1]]);
 		node.setDirtyCanvas(true, true);
 	};
 	node.rememberSeed = (value) => {
-		node.properties.history = [value, ...node.properties.history.filter((v) => v !== value)].slice(0, HISTORY_SIZE);
-		node.showHistory();
+		node.properties.last_seed = value;
+		node.showLastSeed();
 	};
-	node.showHistory();
+	node.showLastSeed();
 }
 
 app.registerExtension({
@@ -77,7 +73,7 @@ app.registerExtension({
 		const onConfigure = nodeType.prototype.onConfigure;
 		nodeType.prototype.onConfigure = function () {
 			const result = onConfigure?.apply(this, arguments);
-			this.showHistory();
+			this.showLastSeed();
 			return result;
 		};
 	},

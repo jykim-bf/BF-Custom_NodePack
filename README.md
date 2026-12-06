@@ -38,7 +38,7 @@ One seed as both a `SEED` (INT) and a `NOISE` output, so KSampler and SamplerCus
 - `NOISE` is the same noise the core RandomNoise node makes for that seed.
 - `-1` (**🎲 Randomize Each Time**) picks a new random seed on every queue, one per batch. The seed actually used goes into the prompt and the workflow saved with the image, so the image can be reproduced.
 - **🎲 New Fixed Random** sets a new random seed that stays fixed.
-- The last 5 queued seeds are shown as **♻️** buttons, newest first; click one to fix the seed to it. The list is saved with the workflow.
+- The last queued seed is shown as a **♻️** button; click it to fix the seed to it. It is saved with the workflow.
 - When queueing through the API, pass a real seed: `-1` is replaced only by the ComfyUI frontend.
 
 ## BF Load Image
