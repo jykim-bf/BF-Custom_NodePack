@@ -106,46 +106,14 @@ class LoadImage(io.ComfyNode):
 
 WIN_DIALOG_PS_TEMPLATE = """
 Add-Type -AssemblyName System.Windows.Forms
-Add-Type @"
-using System;
-using System.Runtime.InteropServices;
-public class Win32Focus {{
-    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
-    [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
-    [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
-    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
-    [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr hWnd);
-    public static void ForceForeground(IntPtr hWnd) {{
-        IntPtr fg = GetForegroundWindow();
-        uint pid;
-        uint fgThread = GetWindowThreadProcessId(fg, out pid);
-        uint curThread = GetCurrentThreadId();
-        if (fgThread != curThread) {{
-            AttachThreadInput(fgThread, curThread, true);
-            BringWindowToTop(hWnd);
-            SetForegroundWindow(hWnd);
-            AttachThreadInput(fgThread, curThread, false);
-        }} else {{
-            BringWindowToTop(hWnd);
-            SetForegroundWindow(hWnd);
-        }}
-    }}
-}}
-"@
-
-$initDir = {init_dir_literal}
-$owner = New-Object System.Windows.Forms.Form
-$owner.TopMost = $true
-$owner.StartPosition = 'Manual'
-$owner.Location = New-Object System.Drawing.Point(-32000, -32000)
-$owner.Show()
-[Win32Focus]::ForceForeground($owner.Handle)
-
+[System.Windows.Forms.Application]::EnableVisualStyles()
 $dlg = New-Object System.Windows.Forms.OpenFileDialog
+$dlg.AutoUpgradeEnabled = $true
 $dlg.Title = 'Choose Image'
 $dlg.Filter = 'Image Files|*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.gif;*.tif;*.tiff|All Files|*.*'
+$initDir = {init_dir_literal}
 if ($initDir -and (Test-Path -LiteralPath $initDir)) {{ $dlg.InitialDirectory = $initDir }}
+$owner = New-Object System.Windows.Forms.Form -Property @{{ TopMost = $true; ShowInTaskbar = $false; Opacity = 0 }}
 if ($dlg.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) {{
     [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
     Write-Output $dlg.FileName
