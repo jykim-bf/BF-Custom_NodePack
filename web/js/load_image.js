@@ -30,18 +30,27 @@ async function chooseImage(node) {
 	node.chooseButton.disabled = true;
 	node.setDirtyCanvas(true, true);
 	try {
-		const response = await api.fetchApi("/bf/choose_image", {
+		const response = await fetch(api.apiURL("/bf/choose_image"), {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ image: node.imageWidget.value }),
 		});
-		const { image, error } = await response.json();
-		if (error) {
-			app.extensionManager.toast.add({ severity: "warn", summary: node.title, detail: error, life: 5000 });
-		} else if (image) {
-			node.imageWidget.value = image;
+		const text = await response.text();
+		let data;
+		try {
+			data = JSON.parse(text);
+		} catch {
+			throw new Error(`HTTP ${response.status}: ${text.slice(0, 200)}`);
+		}
+		if (data.error) {
+			app.extensionManager.toast.add({ severity: "warn", summary: node.title, detail: data.error, life: 5000 });
+		} else if (data.image) {
+			node.imageWidget.value = data.image;
 			showPreview(node);
 		}
+	} catch (err) {
+		console.error("[BF_LoadImage]", err);
+		app.extensionManager.toast.add({ severity: "error", summary: node.title, detail: String(err), life: 8000 });
 	} finally {
 		node.chooseButton.disabled = false;
 		node.setDirtyCanvas(true, true);
