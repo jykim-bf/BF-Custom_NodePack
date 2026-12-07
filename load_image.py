@@ -107,13 +107,25 @@ class LoadImage(io.ComfyNode):
 WIN_DIALOG_PS_TEMPLATE = """
 Add-Type -AssemblyName System.Windows.Forms
 [System.Windows.Forms.Application]::EnableVisualStyles()
+
+$owner = New-Object System.Windows.Forms.Form -Property @{{
+    TopMost = $true
+    ShowInTaskbar = $false
+    WindowState = 'Minimized'
+}}
+$owner.Show()
+$owner.Activate()
+
+$wshell = New-Object -ComObject WScript.Shell
+$null = $wshell.AppActivate($PID)
+
 $dlg = New-Object System.Windows.Forms.OpenFileDialog
 $dlg.AutoUpgradeEnabled = $true
 $dlg.Title = 'Choose Image'
 $dlg.Filter = 'Image Files|*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.gif;*.tif;*.tiff|All Files|*.*'
 $initDir = {init_dir_literal}
 if ($initDir -and (Test-Path -LiteralPath $initDir)) {{ $dlg.InitialDirectory = $initDir }}
-$owner = New-Object System.Windows.Forms.Form -Property @{{ TopMost = $true; ShowInTaskbar = $false; Opacity = 0 }}
+
 if ($dlg.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) {{
     [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
     Write-Output $dlg.FileName
