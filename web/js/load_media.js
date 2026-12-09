@@ -115,7 +115,11 @@ app.registerExtension({
 			this.chooseButton = this.addWidget("button", "choose_file", null, () => choose(this), { serialize: false });
 			this.chooseButton.serialize = false;
 			this.chooseButton.label = config.label;
-			if (config.kind === "video") addVideoPreview(this);
+			if (config.kind === "video") {
+				addVideoPreview(this);
+				this.decodeWidget = this.widgets.find((w) => w.name === "decode_frames");
+				this.decodeWidget.hidden = true;
+			}
 			if (config.kind === "audio") {
 				this.previewWidget = this.widgets.find((w) => w.name === "audioUI");
 				// keep the button under the path, above the player
@@ -128,6 +132,15 @@ app.registerExtension({
 		nodeType.prototype.onConfigure = function () {
 			const result = onConfigure?.apply(this, arguments);
 			showPreview(this);
+			return result;
+		};
+		if (config.kind !== "video") return;
+		// frames are decoded only while images is connected; a changed value also refreshes the node's cache
+		const onConnectionsChange = nodeType.prototype.onConnectionsChange;
+		nodeType.prototype.onConnectionsChange = function () {
+			const result = onConnectionsChange?.apply(this, arguments);
+			const images = this.outputs.find((o) => o.name === "images");
+			this.decodeWidget.value = !!images?.links?.length;
 			return result;
 		};
 	},

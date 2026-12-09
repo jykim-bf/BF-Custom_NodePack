@@ -59,7 +59,8 @@ Loads an image from wherever it is: any folder, another drive or a network share
 Loads a video from any path without copying it to the input folder, like BF Load Image.
 
 - **📂 Choose Video** fills in `video`; the video plays on the node.
-- The output is a `VIDEO`, the same as Load Video's.
+- Outputs `VIDEO`, the same as Load Video's, and also `images`, `audio` and `fps` like Get Video Components, so no extra node is needed.
+- Frames take a lot of memory, so they are decoded only while `images` is connected. `audio` is empty for a video without sound.
 
 ## BF Load Audio
 
@@ -87,6 +88,7 @@ Preview first, save only what you approve.
 
 BF Preview Save for videos.
 
+- Takes a `video`, or `images` with `fps` like Create Video. `audio` goes with the images, or replaces the video's sound.
 - The video is written to the temp folder as Save Video's default MP4 and played on the node.
 - **✅ Approve Save** copies it to the output folder (`video/ComfyUI_00001_.mp4`), workflow metadata included.
 

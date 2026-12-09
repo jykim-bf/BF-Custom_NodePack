@@ -126,22 +126,34 @@ class LoadVideo(io.ComfyNode):
             node_id="BF_LoadVideo",
             display_name="BF Load Video",
             category="BF/video",
-            description="Loads a video from any folder or network drive without copying it to the input folder.",
+            description="Loads a video from any folder or network drive without copying it to the input folder. Also outputs its frames, audio and frame rate, like Get Video Components.",
             inputs=[
                 io.String.Input("video", default="", tooltip="Full path of the video file. Choose Video fills it in."),
+                io.Boolean.Input("decode_frames", default=False, tooltip="Decode the frames for the images output. The frontend sets this when images is connected, since frames take a lot of memory."),
             ],
             outputs=[
                 io.Video.Output(),
+                io.Image.Output(display_name="images"),
+                io.Audio.Output(display_name="audio"),
+                io.Float.Output(display_name="fps"),
             ],
         )
 
     @classmethod
-    def fingerprint_inputs(cls, video):
+    def fingerprint_inputs(cls, video, decode_frames):
         return file_fingerprint(video)
 
     @classmethod
-    def execute(cls, video) -> io.NodeOutput:
-        return io.NodeOutput(InputImpl.VideoFromFile(clean_path(video)))
+    def execute(cls, video, decode_frames) -> io.NodeOutput:
+        path = clean_path(video)
+        source = InputImpl.VideoFromFile(path)
+        images = source.get_components().images if decode_frames else None
+        try:
+            waveform, sample_rate = load_audio(path)
+            audio = {"waveform": waveform.unsqueeze(0), "sample_rate": sample_rate}
+        except ValueError:  # no audio track
+            audio = None
+        return io.NodeOutput(source, images, audio, float(source.get_frame_rate()))
 
 
 class LoadAudio(io.ComfyNode):

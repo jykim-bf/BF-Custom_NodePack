@@ -1,5 +1,6 @@
 import os
 import shutil
+from fractions import Fraction
 
 from aiohttp import web
 from PIL import Image
@@ -44,17 +45,27 @@ class PreviewSaveVideo(io.ComfyNode):
             node_id="BF_PreviewSaveVideo",
             display_name="BF Preview Save Video",
             category="BF/video",
-            description="Previews a video without saving it. Approve Save copies the previewed MP4, metadata included, to the output folder.",
+            description="Previews a video without saving it. Approve Save copies the previewed MP4, metadata included, to the output folder. Takes a video, or images with fps like Create Video; audio replaces the video's sound.",
             inputs=[
-                io.Video.Input("video"),
+                io.Video.Input("video", optional=True),
+                io.Image.Input("images", optional=True, tooltip="Frames to make the video from, used instead of video."),
+                io.Audio.Input("audio", optional=True, tooltip="Sound for the images, or to replace the video's sound."),
                 io.String.Input("filename_prefix", default="video/ComfyUI", tooltip="Used when you approve. May include a subfolder (folder/name) and tokens such as %date:yyyy-MM-dd%."),
+                io.Float.Input("fps", default=30.0, min=1.0, max=120.0, step=1.0, tooltip="Frame rate for images."),
             ],
             hidden=[io.Hidden.prompt, io.Hidden.extra_pnginfo],
             is_output_node=True,
         )
 
     @classmethod
-    def execute(cls, video, filename_prefix: str) -> io.NodeOutput:
+    def execute(cls, fps: float, filename_prefix: str, video=None, images=None, audio=None) -> io.NodeOutput:
+        if images is not None:
+            video = InputImpl.VideoFromComponents(Types.VideoComponents(images=images, audio=audio, frame_rate=Fraction(fps)))
+        elif video is None:
+            raise ValueError("Connect a video or images.")
+        elif audio is not None:
+            frames = video.get_components()
+            video = InputImpl.VideoFromComponents(Types.VideoComponents(images=frames.images, audio=audio, frame_rate=frames.frame_rate))
         width, height = video.get_dimensions()
         full_output_folder, filename, counter, subfolder, _ = folder_paths.get_save_image_path("ComfyUI_temp_video", folder_paths.get_temp_directory(), width, height)
         metadata = None
