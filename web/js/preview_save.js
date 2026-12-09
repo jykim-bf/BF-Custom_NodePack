@@ -1,10 +1,11 @@
 const { app } = window.comfyAPI.app;
 const { api } = window.comfyAPI.api;
 
-// BF_PreviewSave: the Approve Save button copies the last previewed images to the output folder.
-// It stays disabled until a preview arrives, after saving, and once the preview files are gone.
+// BF_PreviewSave / BF_PreviewSaveVideo / BF_PreviewSaveAudio: the Approve Save button copies the last previewed
+// files to the output folder. It stays disabled until a preview arrives, after saving, and once the preview files are gone.
 
-const NODE_TYPE = "BF_PreviewSave";
+// what a batch is counted in on the button
+const NODES = { BF_PreviewSave: "images", BF_PreviewSaveVideo: "videos", BF_PreviewSaveAudio: "files" };
 const APPROVE = "✅ Approve Save";
 
 // nodes with an unsaved preview, rechecked when the server comes back
@@ -40,7 +41,7 @@ async function approve(node) {
 	const result = await response.json();
 	if (response.ok) {
 		const files = result.images;
-		closePreview(node, files.length === 1 ? `✓ Saved: ${files[0].filename}` : `✓ Saved ${files.length} images`);
+		closePreview(node, files.length === 1 ? `✓ Saved: ${files[0].filename}` : `✓ Saved ${files.length} ${NODES[node.type]}`);
 		return;
 	}
 	app.extensionManager.toast.add({ severity: "warn", summary: node.title, detail: result.error, life: 5000 });
@@ -50,13 +51,15 @@ async function approve(node) {
 
 function approveLabel(node) {
 	const count = node.preview.images.length;
-	return count === 1 ? APPROVE : `${APPROVE} (${count} images)`;
+	return count === 1 ? APPROVE : `${APPROVE} (${count} ${NODES[node.type]})`;
 }
 
 app.registerExtension({
 	name: "BF.PreviewSave",
 	beforeRegisterNodeDef(nodeType, nodeData) {
-		if (nodeData.name !== NODE_TYPE) return;
+		if (!(nodeData.name in NODES)) return;
+		// the frontend's own audio player widget, as Preview Audio uses
+		if (nodeData.name === "BF_PreviewSaveAudio") nodeData.input.required.audioUI = ["AUDIO_UI", {}];
 		const onNodeCreated = nodeType.prototype.onNodeCreated;
 		nodeType.prototype.onNodeCreated = function () {
 			const result = onNodeCreated?.apply(this, arguments);
@@ -66,7 +69,7 @@ app.registerExtension({
 		const onExecuted = nodeType.prototype.onExecuted;
 		nodeType.prototype.onExecuted = function (output) {
 			const result = onExecuted?.apply(this, arguments);
-			this.preview = { images: output.images, filename_prefix: output.filename_prefix[0] };
+			this.preview = { images: output.images ?? output.audio, filename_prefix: output.filename_prefix[0] };
 			pending.add(this);
 			setButton(this, approveLabel(this), false);
 			return result;

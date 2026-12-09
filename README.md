@@ -50,7 +50,25 @@ Loads an image from wherever it is: any folder, another drive or a network share
 - **📂 Choose Image** opens a file dialog and puts the file's full path in `image`. You can also paste a path; quotes from Windows "Copy as path" are fine.
 - The image is previewed on the node and output as `IMAGE` and `MASK`, like Load Image.
 - The workflow stores only the path. Changing the file is picked up on the next queue.
-- The file dialog opens on the computer running ComfyUI and needs tkinter and a desktop there. On a remote or headless server (Docker, cloud GPUs), type the path as the server sees it.
+- The file dialog opens on the computer running ComfyUI and needs tkinter and a desktop there (under WSL, the Windows file dialog is used). On a remote or headless server (Docker, cloud GPUs), type the path as the server sees it.
+
+## BF Load Video
+
+![BF Load Video](docs/images/load_video.png)
+
+Loads a video from any path without copying it to the input folder, like BF Load Image.
+
+- **📂 Choose Video** fills in `video`; the video plays on the node.
+- The output is a `VIDEO`, the same as Load Video's.
+
+## BF Load Audio
+
+![BF Load Audio](docs/images/load_audio.png)
+
+Loads audio from any path without copying it to the input folder, like BF Load Image.
+
+- **📂 Choose Audio** fills in `audio`; the audio plays on the node.
+- A video file works too: its audio track is loaded, as in Load Audio.
 
 ## BF Preview Save
 
@@ -62,6 +80,24 @@ Preview first, save only what you approve.
 - **✅ Approve Save** copies the previewed images to the output folder, named like Save Image (`ComfyUI_00012_.png`). A batch is saved as a whole. The files are the previews themselves, so pixels and workflow metadata are kept.
 - `filename_prefix` works as in Save Image, including a subfolder (`approved/ComfyUI`) and tokens such as `%date:yyyy-MM-dd%`. The value from the run is used.
 - After saving, the button is disabled until the next preview. ComfyUI clears its temp folder on start, so previews from before a restart can no longer be saved and the button turns off.
+
+## BF Preview Save Video
+
+![BF Preview Save Video](docs/images/preview_save_video.png)
+
+BF Preview Save for videos.
+
+- The video is written to the temp folder as Save Video's default MP4 and played on the node.
+- **✅ Approve Save** copies it to the output folder (`video/ComfyUI_00001_.mp4`), workflow metadata included.
+
+## BF Preview Save Audio
+
+![BF Preview Save Audio](docs/images/preview_save_audio.png)
+
+BF Preview Save for audio.
+
+- The audio is written to the temp folder as FLAC, like Preview Audio, and played on the node.
+- **✅ Approve Save** copies it to the output folder (`audio/ComfyUI_00001.flac`), workflow metadata included.
 
 ## Install
 
